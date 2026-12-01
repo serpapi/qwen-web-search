@@ -17,4 +17,5 @@ def qwen_agent(question, **kwargs):
     import qwen_agent_chat  # here, so only this setup needs Qwen-Agent installed
     return qwen_agent_chat.ask(question, **kwargs)
 
-BENCH_SETUPS = {**SETUPS, "mcp": mcp, "mcp-full": partial(mcp, top5=False), "qwen-agent": qwen_agent}
+BENCH_SETUPS = {**SETUPS, "mcp": mcp, "mcp-full": partial(mcp, top5=False), "qwen-agent": qwen_agent,
+                "mcp-20": partial(mcp, max_rounds=20)}  # Qwen-Agent's default limit of model calls

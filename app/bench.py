@@ -14,6 +14,8 @@ TESTS = {
     "simpleqa_verified": [("serpapi", None)],
     "frames": [("serpapi", None)],
     "livenewsbench": [("serpapi", None)],
+    # Plain tool calling vs MCP vs Qwen-Agent, plus our MCP loop with Qwen-Agent's limit of 20 model calls
+    "pilot": [("serpapi", None), ("mcp", None), ("qwen-agent", None), ("mcp-20", None)],
 }
 # Pages that may publish the answers: the benchmarks' own pages and this repo.
 LEAKS = ("qwen-web-search", "simpleqa", "frames-benchmark", "frames benchmark", "livenewsbench", "huggingface.co/datasets")
@@ -27,12 +29,13 @@ if not os.path.exists(question_file):
 questions = yaml.safe_load(open(question_file, encoding="utf-8"))
 done = set()  # rows already in RESULTS, so an interrupted run picks up where it stopped
 if os.path.exists(RESULTS):
-    done = {(r["model"], r["setup"], r["question"], r["run"]) for r in map(json.loads, open(RESULTS, encoding="utf-8"))}
+    rows = map(json.loads, open(RESULTS, encoding="utf-8"))
+    done = {(r["test"], r["model"], r["setup"], r["question"], r["run"]) for r in rows}
 
 with open(RESULTS, "a", encoding="utf-8") as out:
     for model in models:
         todo = [(setup, q, run) for setup, first in setups if model in models[:first] for q in questions
-                for run in range(1, RUNS + 1) if (model, setup, q["id"], run) not in done]
+                for run in range(1, RUNS + 1) if (test, model, setup, q["id"], run) not in done]
         if not todo:
             continue
         load(model)  # so the first answer's time doesn't include loading the model

@@ -52,17 +52,17 @@ def serpapi_call(args):
     engine, query, recency = args.get("engine", "google"), args["query"], args.get("recency")
     return {"query": query, "recency": recency}, search(engine, query, recency)
 
-def ask(question, tools=SERPAPI_TOOLS, history=(), model=MODEL, run_tool=serpapi_call):
+def ask(question, tools=SERPAPI_TOOLS, history=(), model=MODEL, run_tool=serpapi_call, max_rounds=MAX_ROUNDS):
     """Yields Qwen's thinking and text as they stream and each search as it happens, then the answer.
     Pass tools=None for no search. run_tool(args) runs one tool call and returns (step fields, result)."""
     messages = [{"role": "system", "content": SYSTEM}, *history, {"role": "user", "content": question}]
     run = {"searches": [], "prompt_tokens": 0, "completion_tokens": 0}
-    for round_number in range(1, MAX_ROUNDS + 1):
-        last_round = round_number == MAX_ROUNDS
+    for round_number in range(1, max_rounds + 1):
+        last_round = round_number == max_rounds
         if last_round:
             messages.append({"role": "user", "content": LAST_ROUND})
         reply = yield from stream_reply(model, messages, tools if tools and not last_round else [], run)
-        if not reply["tool_calls"]:
+        if last_round or not reply["tool_calls"]:  # Ollama parses a tool call Qwen writes even with no tools
             yield {"answer": reply["content"], **run}
             return
         messages.append(reply)
