@@ -15,7 +15,8 @@ class SerpApiAssistant(Assistant):
         args, engine, fields = with_markdown(json.loads(tool_args), self.top5)
         start = time.time()
         text = super()._call_tool(tool_name, json.dumps(args, ensure_ascii=False), **kwargs)
-        failed = text.startswith(("Error", "An error occurred", "Tool "))  # how the server and Qwen-Agent report errors
+        # How the server and Qwen-Agent report errors; Qwen-Agent passes on the server's text without its error flag
+        failed = engine is None or text.startswith(("Error", "An error occurred", "Tool "))
         step = {"tool": engine, **fields, "engine": engine, "format": "error" if failed else "markdown",
                 "tokens": len(tokenizer.encode(text).ids), "seconds": round(time.time() - start, 2)}
         self.steps.append((step, text))

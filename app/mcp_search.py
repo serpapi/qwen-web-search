@@ -53,18 +53,27 @@ def mcp_tools():
 def with_markdown(args, top5):
     """Qwen's search arguments with Markdown output (and our top-5 restrictor, with top5), the engine,
     and the step fields to record."""
-    params = args["params"]
+    params = args.get("params")
+    if not isinstance(params, dict):  # Qwen sometimes writes params as a string; the server rejects it and says why
+        return args, None, {"query": None, "params": params}
     engine = params.get("engine", "google_light")
     sent = {**params, "output": "md"}
     if top5 and engine in RESTRICTORS:
         sent["json_restrictor"] = RESTRICTORS[engine]
     return {**args, "params": sent}, engine, {"query": params.get("q") or params.get("query"), "params": params}
 
+def call_search(args):
+    try:
+        return run(session().call_tool("search", args))
+    except Exception:  # the session dropped: open a new one and try once more, as Qwen-Agent does
+        session.cache_clear()
+        return run(session().call_tool("search", args))
+
 def mcp_call(args, top5=True):
     sent, engine, fields = with_markdown(args, top5)
     start = time.time()
     try:
-        result = run(session().call_tool("search", sent))
+        result = call_search(sent)
         text, failed = result.content[0].text, result.isError
     except Exception as e:
         text, failed = f"Search failed: {type(e).__name__}", True

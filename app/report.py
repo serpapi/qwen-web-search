@@ -50,12 +50,12 @@ table(["Model", "Setup", "Correct", "Partly", "Wrong", "Not attempted", "Errors"
        "Results from a benchmark page"], map(summary, columns))
 
 for field in ("language", "category", "difficulty", "hop", "locality"):  # correct answers per group, for each model and setup
-    if field not in next(iter(questions.values())):
+    if not any(field in q for q in questions.values()):
         continue
-    groups = list(dict.fromkeys(q[field] for q in questions.values()))
+    groups = list(dict.fromkeys(q.get(field, "-") for q in questions.values()))  # the pilot mixes datasets
     lines = []
     for group in groups:
-        qids = {i for i, q in questions.items() if q[field] == group}
+        qids = {i for i, q in questions.items() if q.get(field, "-") == group}
         lines.append([group] + [f"{sum(verdict(r) == 'correct' for r in of(c, qids))}/{len(of(c, qids))}" for c in columns])
     table([field.capitalize()] + headers, lines)
 
@@ -68,5 +68,5 @@ if failures:
     kinds = sorted({kind for kind, _ in failures}, key=lambda kind: -sum(n for (k, _), n in failures.items() if k == kind))
     table(["Why it wasn't correct"] + headers, [[kind] + [failures[kind, c] for c in columns] for kind in kinds])
 
-engines = Counter((questions[r["question"]]["language"], r["model"], s["tool"]) for r in rows for s in r["searches"])
+engines = Counter((questions[r["question"]]["language"], r["model"], s["tool"] or "-") for r in rows for s in r["searches"])
 table(["Language", "Model", "Search Qwen chose", "Searches"], [[*key, n] for key, n in sorted(engines.items())])
