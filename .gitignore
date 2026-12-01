@@ -23,3 +23,6 @@ AGENTS.md
 
 # Qwen-Agent creates this folder where it runs
 workspace/
+
+# Local research files (probe scripts and raw rows), kept out of the public repo
+local/
