@@ -38,7 +38,7 @@ async def ask(session, tools, question):
             tools = []
             messages.append({"role": "user", "content": LAST_ROUND})
         reply = qwen.chat.completions.create(model=MODEL, messages=messages, tools=tools).choices[0].message
-        if not reply.tool_calls:
+        if round_number == MAX_ROUNDS or not reply.tool_calls:  # Qwen can write a tool call even with no tools
             return reply.content
         messages.append(reply.model_dump(exclude_none=True))
         for call in reply.tool_calls:
