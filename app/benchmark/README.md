@@ -56,6 +56,32 @@ All 100 questions are about events in 2026, so the models have to search.
 - A small model with search beat the big model answering from memory.
 - It was also faster. Without search, the small models spent about a minute per answer trying to remember. With search, they answered in about 8 seconds.
 
+### Qwen4-35B-A3B (added December 2026)
+
+We ran `models` and `known_facts` on qwen4:35b-a3b on 4 December 2026, the day after its release, next to qwen3.5:35b-a3b: the same size (35B parameters, 3B active per token), one generation older. Both ran on the same day, Mac and Ollama version (0.40.21), with the same prompt and SerpApi tool as in November. A same-day rerun of qwen3.8:27b scored 90 again, so the November results still compare. Details are in [insights](insights.md#qwen4-35b-a3b-added-december-2026).
+
+![Correct answers on 100 recent-fact questions: qwen4:35b-a3b 100, qwen3.5:35b-a3b 87, qwen3.8:27b 90. Searches per answer: 3.0, 1.4, 1.5. Seconds per answer: 20.5, 14.9, 23.1](../../assets/charts/qwen4-models.png)
+
+| Recent facts (`models`), same day | Correct answers | Answer was in its search results | Searches per answer | Seconds per answer |
+|---|---|---|---|---|
+| qwen4:35b-a3b | **100** | **95 of 100** | 3.0 | 20.5 s |
+| qwen3.5:35b-a3b | 87 | 85 of 100 | 1.4 | **14.9 s** |
+| qwen3.8:27b | 90 | 88 of 98 | 1.5 | 23.1 s |
+
+- Qwen4 got every question right, in English, Chinese and Korean. It searched on every question, about two searches at a time, and picked Baidu and Naver for some Chinese and Korean ones, so SerpApi's results held the answer 95 times out of 100.
+- At the same size, Qwen3.5-35B searched half as often and missed 13 (13 questions only Qwen4 got right, none the other way). It was faster because it searched less, yet Qwen4 generated fewer tokens per answer (645 vs 901).
+- Search took almost half of Qwen4's answer time (3.3 seconds per search), against 12-25% for the older models.
+
+![Qwen4 on 100 old facts, without and with SerpApi search: correct answers 89 and 100, seconds per answer 15.3 and 11.8, tokens generated per answer 753 and 401](../../assets/charts/qwen4-search.png)
+
+- On old facts, search took Qwen4 from 89 to 100 correct answers and made it faster (11.8 s instead of 15.3 s). It searched only when it needed to, on 77 of the 100.
+
+![Qwen4's thinking levels on the 100 recent-fact questions with SerpApi search: correct answers off 82, low 99, high (default) 100; seconds per answer 10.6, 18.0, 20.5; tokens generated per answer 263, 587, 645](../../assets/charts/qwen4-thinking.png)
+
+- Thinking is what makes Qwen4 search. With thinking off, it skipped search on 12 questions and scored 82. At low it searched on every question and scored 99, slightly faster than the default. We didn't test xhigh, because the default already scored 100.
+
+**Running Qwen4 on a 36 GB Mac.** With Ollama's defaults, the Mac kept swapping. These settings fixed it without changing the answers: pull the explicit `qwen4:35b-a3b-q4_K_M` tag (on our Mac, the plain `qwen3.5:35b-a3b` tag gave a different, MLX build), set `PARAMETER use_mmap true` so its 13 GB n-gram table is read from the SSD instead of filling memory, and start Ollama with `LLAMA_ARG_CACHE_RAM=0`, which turns off llama-server's prompt cache of up to 8 GB. See [methodology](methodology.md).
+
 ## Run the tests
 
 From `app/`:
@@ -65,13 +91,15 @@ python bench.py models                        # every Qwen model you've pulled, 
 python bench.py models qwen3.5:9b qwen3.5:4b  # only the models you name
 python bench.py engines                       # Google only and multiple engines, on your biggest model
 python bench.py known_facts                   # without and with search, on every model
+python bench.py effort qwen4:35b-a3b-q4_K_M   # Qwen4 with thinking off and low, on the models questions
+python bench.py models_rerun qwen3.8:27b     # the models questions again, to compare with an earlier run
 python report.py models                       # tables for one test, from your runs
 python report.py models benchmark/results/models.jsonl  # the same tables from our results
 ```
 
 Before you start:
 
-- **Searches.** Our runs on three models used about 610 SerpApi searches for `models`, 470 for `engines` and 220 for `known_facts`. The free plan has 250 a month, so try one model first.
+- **Searches.** Our runs on three models used about 610 SerpApi searches for `models`, 470 for `engines` and 220 for `known_facts`. The December runs (Qwen4, Qwen3.5-35B and the 27b rerun) used about 1,200 more. The free plan has 250 a month, so try one model first.
 - **Time.** A full test takes hours. Keep the computer awake: on a Mac, plug it in, keep the lid open and run `caffeinate -s python bench.py models`.
 - **Memory.** The biggest model needs most of your memory, so quit other apps while it runs.
 - **Stopping.** If a run stops, run the same command again. It skips the answers it already has in `runs.jsonl`.

@@ -37,6 +37,24 @@ Each question records:
 | `engines` | `serpapi-google` (Google only) and `serpapi` | qwen3.8:27b, the only model that picked Baidu and Naver on its own |
 | `known_facts` | `none` (no search) and `serpapi` | all three |
 
+### December 2026: Qwen4
+
+- **Date:** 4 December 2026, on the same Mac, with Ollama 0.40.21 (the first version that runs Qwen4). Same prompt, tools, top-5 results, 4-call limit and context as in November.
+- **Models:** qwen4:35b-a3b-q4_K_M and qwen3.5:35b-a3b-q4_K_M, both 4-bit (Q4_K_M) and run by Ollama's llama-server. On a Mac, pull the explicit `-q4_K_M` tag: the plain `qwen3.5:35b-a3b` tag downloaded a different build (MLX, nvfp4).
+- **Questions:** re-checked on 4 December. One answer changed (m042: the latest Next.js is now 16.5); the files keep the old answer in `previous_expected`.
+- **Fitting Qwen4 in 36 GB:** with Ollama's defaults the Mac kept swapping, so we changed three settings that don't change the answers:
+  - `PARAMETER use_mmap true` in the model's Modelfile, so its 13 GB n-gram table is read from the SSD instead of filling memory;
+  - `LLAMA_ARG_CACHE_RAM=0` when starting Ollama, which turns off llama-server's prompt cache of up to 8 GB;
+  - no vision projector (removed from the Modelfile), since the tests use text only. Both 35B models ran with these settings.
+- **Control:** qwen3.8:27b answered the `models` questions again on the same day. It scored 90 both times, so the December runs compare with November.
+
+| Test | Setups | Models |
+|---|---|---|
+| `models` | `serpapi` | qwen4:35b-a3b, qwen3.5:35b-a3b |
+| `models_rerun` | `serpapi` (the `models` questions again) | qwen3.8:27b |
+| `known_facts` | `none` and `serpapi` | qwen4:35b-a3b; qwen3.5:35b-a3b without search only |
+| `effort` | `serpapi-off` and `serpapi-low` (thinking levels, on the `models` questions) | qwen4:35b-a3b |
+
 ## Grading
 
 Every answer was graded in two steps:
@@ -87,5 +105,5 @@ The search results themselves aren't stored, only their size in tokens. To print
 - **One run per question.** Qwen's answers vary between runs, so small gaps such as 93 vs 95 can be chance. [Insights](insights.md) gives the p-values.
 - **The answers were found with web search.** The research agents verified answers with web search, which may favor facts that Google indexes well. This matters most for `engines`.
 - **The AI review can be wrong.** Every answer and verdict is in `results/`, so you can check them.
-- **Facts change.** We verified every answer in November 2026. Some, such as the latest Next.js version, change quickly.
+- **Facts change.** We verified every answer in November 2026 and re-checked them on 4 December 2026. Some, such as the latest Next.js version, change quickly.
 - **One computer.** The times come from one Mac and depend on its memory and chip.

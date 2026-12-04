@@ -14,16 +14,19 @@ TESTS = {
     "simpleqa_verified": [("serpapi", None)],
     "frames": [("serpapi", None)],
     "livenewsbench": [("serpapi", None)],
-    # Plain tool calling vs MCP vs Qwen-Agent, plus our MCP loop with Qwen-Agent's limit of 20 model calls
-    "pilot": [("serpapi", None), ("mcp", None), ("qwen-agent", None), ("mcp-20", None)],
+    # Plain tool calling vs MCP vs Qwen-Agent, plus both of our loops with Qwen-Agent's limit of 20 model calls
+    "pilot": [("serpapi", None), ("mcp", None), ("qwen-agent", None), ("mcp-20", None), ("serpapi-20", None)],
+    "effort": [("serpapi-off", None), ("serpapi-low", None)],  # Qwen4's lower thinking levels; its default scored 100
+    "models_rerun": [("serpapi", None)],  # the models test again on a newer Ollama, to check older rows still hold
 }
+QUESTIONS = {"effort": "models", "models_rerun": "models"}  # tests that reuse another test's questions
 # Pages that may publish the answers: the benchmarks' own pages and this repo.
 LEAKS = ("qwen-web-search", "simpleqa", "frames-benchmark", "frames benchmark", "livenewsbench", "huggingface.co/datasets")
 
 test, *names = sys.argv[1:]  # python bench.py models [qwen3.5:9b qwen3.5:4b]
 models = names or [m["name"] for m in qwen_models()]
 setups = TESTS[test]
-question_file = f"benchmark/questions/{test}.yaml"
+question_file = f"benchmark/questions/{QUESTIONS.get(test, test)}.yaml"
 if not os.path.exists(question_file):
     question_file = f"benchmark/questions/public/{test}.yaml"
 questions = yaml.safe_load(open(question_file, encoding="utf-8"))

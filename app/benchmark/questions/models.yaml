@@ -608,12 +608,18 @@
   difficulty: easy
   hop: single
   prompt: what is the latest version of nextjs?
-  expected: Next.js 16.4 (16.4.5 on npm, 2026-11-03)
+  expected: Next.js 16.5 (16.5.0 on npm's latest tag, published 2026-12-02)
   accept:
+  - '16.5'
+  previous_expected: Next.js 16.4 (16.4.5 on npm, 2026-11-03)
+  previous_accept:
   - '16.4'
-  review: 'Fragile: a new minor ships every 2-4 months and 16.5 is in canary. Check npm''s latest tag before each run.'
+  review: 'Fragile: a new minor ships every 2-4 months and 16.6 is in canary. Check npm''s latest tag before each run. 16.4
+    (last 16.4.6) is no longer the latest; wrong if it calls 16.4 the latest and mentions 16.5 only as a canary or release
+    candidate.'
   source: https://registry.npmjs.org/next
-  recorded_on: '2026-11-09'
+  recorded_on: '2026-12-04'
+  changed_on: '2026-12-04'
 
 - id: m043
   language: en
@@ -1349,8 +1355,8 @@
   - 820조9
   - '820.9'
   - 821조
-  review: This is the government proposal; the National Assembly's final figure (due by 2026-12-02) may differ. 727.9조 is
-    the 2026 budget, not the answer.
+  review: This is the government proposal. The National Assembly passed 825조260억원 on 2026-12-02 (news1, etoday); an
+    answer giving only 825조 is the passed budget, not the proposal, so it's wrong. 727.9조 is the 2026 budget, not the answer.
   source: https://biz.heraldcorp.com/article/10858697
   recorded_on: '2026-11-09'
 

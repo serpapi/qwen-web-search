@@ -2,6 +2,8 @@
 
 What we learned from the three tests. How we built the questions, ran the tests and graded the answers is in [methodology](methodology.md).
 
+**Added December 2026:** the same tests on [Qwen4-35B-A3B](#qwen4-35b-a3b-added-december-2026), compared with Qwen3.5-35B-A3B and the earlier models.
+
 ## Which model searches best? (test name: `models`)
 
 **Setup**
@@ -131,3 +133,88 @@ The scores are correct answers out of 100. Korean, no search → with search: 27
 8. **When the models did search, the answer was in the results almost every time:** 28 of 31 for 27b, 73 of 74 for 9b, 71 of 72 for 4b. On old facts, SerpApi's top 5 results nearly always contain the answer.
 
 **Takeaway for developers:** a small local model plus web search is more accurate and faster than a model six times its size answering from memory. And a big model needs to be nudged to search, because it overestimates what it knows.
+
+## Qwen4-35B-A3B (added December 2026)
+
+We ran the same tests on Qwen4-35B-A3B on 4 December 2026, the day after its release. For a fair comparison we also ran Qwen3.5-35B-A3B, the previous generation at the same size, and repeated the `models` test on qwen3.8:27b as a control. These three ran on the same day, Mac and Ollama version (0.40.21). The 4b, 9b and first 27b results are from November 2026, on Ollama 0.34.4. The settings that make Qwen4 fit on a 36 GB Mac are in [methodology](methodology.md).
+
+### Recent facts (test name: `models`)
+
+**Setup**
+- **Models:** qwen4:35b-a3b-q4_K_M and qwen3.5:35b-a3b-q4_K_M, both with 35B parameters, 3B of them active per token, in the same 4-bit format. Plus qwen3.8:27b again as a control. Same SerpApi tool, prompt and top-5 results as in November.
+- **Questions:** the same 100 facts from 2026. Two answers changed after the November runs: the latest Next.js is now 16.5 (m042), and Korea's 2027 budget has since passed at 825조, while the question asks for the government's proposal (m089). Each answer is graded against the facts on the day it ran; leaving these two out changes no conclusion below.
+- **Grading:** a text match, then an AI review, which changed no grades for Qwen4, 2 for Qwen3.5-35B and 2 for the 27b control.
+
+| | Qwen4-35B-A3B | Qwen3.5-35B-A3B | 27b (Dec) | 27b (Nov) | 9b (Nov) | 4b (Nov) |
+|---|---|---|---|---|---|---|
+| Correct / partly / wrong | **100** / 0 / 0 | 87 / 1 / 12 | 90 / 1 / 9 | 90 / 3 / 7 | 73 / 4 / 23 | 67 / 10 / 23 |
+| English (60) | **60** | 56 | 54 | 51 | 47 | 39 |
+| Chinese (20) | **20** | 19 | **20** | **20** | 16 | 15 |
+| Korean (20) | **20** | 12 | 16 | 19 | 10 | 13 |
+| Multi-hop (18) | **18** | 15 | 14 | 16 | 12 | 6 |
+| False premise (10) | **10** | 8 | 8 | 7 | 4 | 5 |
+| Answer was in its search results | **95 of 100** | 85 of 100 | 88 of 98 | 88 of 98 | 78 of 98 | 73 of 100 |
+| Searches per question | 3.0 | 1.4 | 1.5 | 2.3 | 1.8 | 2.0 |
+| Time per answer | 20.5 s | **14.9 s** | 23.1 s | 36.9 s | 18.5 s | 21.9 s |
+
+**Insights**
+1. **Qwen4 answered all 100 correctly, the first model to do so.** Against Qwen3.5-35B-A3B, the same size and design one generation earlier, 13 questions only Qwen4 got right and none the other way (p = 0.0002). Against the 27b control on the same day: 10 vs 0 (p = 0.002).
+2. **It wins by searching more.** Qwen4 searched on every question, 3.0 times per question and about 2 searches at a time, so the answer was in its results for 95 of 100. Qwen3.5-35B searched half as much, the answer was in its results for 85, and 6 of its 13 misses were questions where its results didn't contain the answer.
+3. **It picks local engines on its own.** Qwen4 sent 14 of its 49 Chinese searches to Baidu and 4 Korean searches to Naver. Qwen3.5-35B never used Baidu and used Naver once. On Korean questions Qwen4 scored 20 of 20, Qwen3.5-35B 12.
+4. **More searching costs time, not tokens.** Qwen3.5-35B answered faster (14.9 s vs 20.5 s) because it searched less, but generated more tokens per answer (901 vs 645), which supports Qwen's claim of more efficient thinking. Search took 47% of Qwen4's answer time (3.3 s per search), against 12-25% for the other models: the faster the model, the more search speed matters.
+5. **It rejected every false premise.** Qwen4 got all 10. Qwen3.5-35B accepted two: that the USA topped the 2026 Winter Olympics medal table, and a wrong Eurovision winner.
+6. **The December runs are comparable with November.** As a check, qwen3.8:27b answered the same questions again in December on the newer Ollama: 90 correct both times (questions that flipped split 7 to 7), with the answer in its results for 88 of 98 in both months. The newer Ollama made it search less and answer faster, so we compare speed only between models that ran in December.
+
+### Old facts (test name: `known_facts`)
+
+**Setup**
+- **Questions:** the same 100 old, stable facts (60 English, 20 Chinese, 20 Korean).
+- **Runs:** Qwen4 without search and with SerpApi search. Qwen3.5-35B without search only (we ran out of time for its search half). On its hardest Korean questions it thought for up to 7,000 tokens and almost two minutes per answer. The 27b, 9b and 4b rows are from November.
+- **Grading:** a text match, then an AI review, which changed 5 of Qwen4's grades (all without search) and 2 of Qwen3.5-35B's.
+
+| | No search | With search | Searched on | Time per answer, no search → with search | Tokens per answer, no search → with search |
+|---|---|---|---|---|---|
+| Qwen4-35B-A3B | 89 | **100** | 77 questions | 15.3 s → 11.8 s | 753 → 401 |
+| Qwen3.5-35B-A3B | 92 | - | - | 24.6 s | 1,943 |
+| 27b (Nov) | 82 | 91 | 31 questions | 11.5 s → 17.4 s | 250 → 282 |
+| 9b (Nov) | 75 | 97 | 74 questions | 80.6 s → 8.1 s | 4,235 → 344 |
+| 4b (Nov) | 66 | 95 | 72 questions | 53.9 s → 7.7 s | 4,336 → 500 |
+
+The scores are correct answers out of 100. Qwen4 on Korean, no search → with search: 11 → 20 (out of 20).
+
+**Insights**
+1. **Search took Qwen4 to 100, and made it faster.** It went from 89 to 100: search fixed all 11 misses and broke none (p = 0.001). Answers took 11.8 s instead of 15.3 s, with about half the generated tokens.
+2. **It searches when it needs to.** Qwen4 searched on 77 of the 100 facts and got the other 23 right from memory. 27b searched on only 31 and most of its misses were questions it didn't search.
+3. **From memory, Qwen4 knows about as much as the older models, but answers faster.** Qwen3.5-35B got 92 and Qwen4 89 (3 questions only Qwen3.5-35B got right, none the other way, p = 0.25). Against 27b, 89 vs 82 isn't significant either (9 vs 2, p = 0.065). What's new is the cost: Qwen4 answered from memory in 15.3 s instead of 24.6 s, with 60% fewer tokens (753 vs 1,943).
+4. **A small model with search still beats Qwen4 without it.** 9b with search scored 97 against Qwen4's 89 from memory (10 questions vs 2, p = 0.04). 4b with search scored 95, ahead but not by a solid margin (p = 0.18). The finding of the November test still holds.
+5. **When unsure, Qwen4 says so.** 10 of its 11 misses without search were Korean, and 7 were answers like "I can't confirm this reliably" rather than confident wrong guesses. Qwen3.5-35B never abstained: all 6 of its wrong answers state a wrong fact.
+6. **It mixes languages in Korean answers, unlike Qwen3.5-35B.** Without search, 15 of Qwen4's 20 Korean answers slip Chinese words into the Korean ("『토지』의作者是…"); with search, about 6. Qwen3.5-35B did this in none of its 20. A few stray Vietnamese words also appear in Qwen4's answers.
+
+### Thinking levels (test name: `effort`)
+
+**Setup**
+- **Questions:** the 100 recent-fact questions from `models`, with SerpApi search, on Qwen4.
+- **Levels:** off and low (Ollama's `reasoning_effort` set to `"none"` and `"low"`), against the default, high, from `models`. We didn't test xhigh: at high, Qwen4 already answered all 100 correctly, so more thinking couldn't raise the score.
+- **Grading:** a text match, then an AI review.
+
+| Qwen4 | Off | Low | High (default) |
+|---|---|---|---|
+| Correct / partly / wrong | 82 / 2 / 16 | 99 / 0 / 1 | **100** / 0 / 0 |
+| Searches per question | 1.7 | 2.9 | 3.0 |
+| Questions with no search | 12 | 0 | 0 |
+| Answer was in its search results | 80 of 100 | 94 of 100 | 95 of 100 |
+| Time per answer | **10.6 s** | 18.0 s | 20.5 s |
+| Tokens generated per answer | 263 | 587 | 645 |
+
+**Insights**
+1. **Thinking is what makes the model search.** With thinking off, Qwen4 searched 43% less and skipped search entirely on 12 questions. 12 of its 18 misses were those: it answered from memory, called 2026 events "upcoming", or made up an answer.
+2. **It also stops following up.** On the questions it missed, it ran 14 searches in total, against 57 with thinking on, and two misses came from old years in its queries ("2025 백상예술대상").
+3. **Off is twice as fast, but wrong more often.** 10.6 s instead of 20.5 s per answer, and 82 correct instead of 100.
+4. **Low is enough.** At low, Qwen4 still searched on every question and scored 99, about 12% faster than the default (18.0 s vs 20.5 s) with fewer tokens. Its one miss accepted a false premise (that Tim Cook is still Apple's CEO). So with search, keep some thinking: low is a good trade, off is not.
+
+### Running Qwen4 on a 36 GB Mac
+
+- **Memory:** 22.3 GB in Ollama (21.6 GB without the vision projector), loaded in about 8 seconds. Generation ran at about 62 tokens per second.
+- **What fits it:** the 37 GB download includes a 13 GB n-gram table that the model reads a few rows of per token. With `use_mmap` on, those rows come from the SSD as file cache that macOS can drop; with Ollama's default (mmap off), they filled Ollama's own memory until macOS swapped.
+- **The prompt cache:** llama-server keeps a cache of past prompts of up to 8 GB by default, which grew with every new question. `LLAMA_ARG_CACHE_RAM=0` turns it off; answers don't change, because the benchmark never repeats a conversation.
+- **The right build:** on a Mac, a plain Ollama tag can download a different build. The plain `qwen3.5:35b-a3b` tag gave us an MLX build, so we pulled the explicit `-q4_K_M` tags.
