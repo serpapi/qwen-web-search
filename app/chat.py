@@ -11,11 +11,12 @@ client = OpenAI(base_url=OLLAMA_BASE_URL, api_key="ollama")
 tokenizer = Tokenizer.from_pretrained("Qwen/Qwen3.8-27B")
 MAX_ROUNDS = 4
 
-def stream_reply(model, messages, tools, run):
+def stream_reply(model, messages, tools, run, effort=None):
     """Yields Qwen's thinking and text as they stream, then returns the whole reply."""
     reply = {"role": "assistant", "content": "", "reasoning": "", "tool_calls": []}
+    options = {"reasoning_effort": effort} if effort else {}  # without it, the model's default thinking level
     with client.chat.completions.create(model=model, messages=messages, tools=tools, stream=True,
-                                        stream_options={"include_usage": True}) as stream:
+                                        stream_options={"include_usage": True}, **options) as stream:
         for chunk in stream:  # when the caller stops reading (Stop in the UI), the stream closes and Ollama stops
             if chunk.usage:
                 run["prompt_tokens"] += chunk.usage.prompt_tokens
@@ -52,7 +53,8 @@ def serpapi_call(args):
     engine, query, recency = args.get("engine", "google"), args["query"], args.get("recency")
     return {"query": query, "recency": recency}, search(engine, query, recency)
 
-def ask(question, tools=SERPAPI_TOOLS, history=(), model=MODEL, run_tool=serpapi_call, max_rounds=MAX_ROUNDS):
+def ask(question, tools=SERPAPI_TOOLS, history=(), model=MODEL, run_tool=serpapi_call, max_rounds=MAX_ROUNDS,
+        effort=None):
     """Yields Qwen's thinking and text as they stream and each search as it happens, then the answer.
     Pass tools=None for no search. run_tool(args) runs one tool call and returns (step fields, result)."""
     messages = [{"role": "system", "content": SYSTEM}, *history, {"role": "user", "content": question}]
@@ -61,9 +63,9 @@ def ask(question, tools=SERPAPI_TOOLS, history=(), model=MODEL, run_tool=serpapi
         last_round = round_number == max_rounds
         if last_round:
             messages.append({"role": "user", "content": LAST_ROUND})
-        reply = yield from stream_reply(model, messages, tools if tools and not last_round else [], run)
+        reply = yield from stream_reply(model, messages, tools if tools and not last_round else [], run, effort)
         if last_round or not reply["tool_calls"]:  # Ollama parses a tool call Qwen writes even with no tools
-            yield {"answer": reply["content"], **run}
+            yield {"answer": reply["content"], "rounds": round_number, **run}
             return
         messages.append(reply)
         for call in reply["tool_calls"]:

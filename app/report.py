@@ -7,7 +7,8 @@ from statistics import mean
 import yaml
 
 test, path = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "benchmark/runs.jsonl"
-question_file = f"benchmark/questions/{test}.yaml"
+QUESTIONS = {"effort": "models", "models_rerun": "models"}  # tests that reuse another test's questions, as in bench.py
+question_file = f"benchmark/questions/{QUESTIONS.get(test, test)}.yaml"
 if not os.path.exists(question_file):
     question_file = f"benchmark/questions/public/{test}.yaml"
 questions = {q["id"]: q for q in yaml.safe_load(open(question_file, encoding="utf-8"))}

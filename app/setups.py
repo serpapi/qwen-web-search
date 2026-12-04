@@ -18,4 +18,8 @@ def qwen_agent(question, **kwargs):
     return qwen_agent_chat.ask(question, **kwargs)
 
 BENCH_SETUPS = {**SETUPS, "mcp": mcp, "mcp-full": partial(mcp, top5=False), "qwen-agent": qwen_agent,
-                "mcp-20": partial(mcp, max_rounds=20)}  # Qwen-Agent's default limit of model calls
+                # 20 is Qwen-Agent's default limit of model calls; the app uses chat.MAX_ROUNDS
+                "serpapi-20": partial(ask, tools=SERPAPI_TOOLS, max_rounds=20), "mcp-20": partial(mcp, max_rounds=20),
+                # Qwen4's lower thinking levels (its default is high); Ollama's OpenAI API takes "none" for no thinking
+                "serpapi-off": partial(ask, tools=SERPAPI_TOOLS, effort="none"),
+                "serpapi-low": partial(ask, tools=SERPAPI_TOOLS, effort="low")}

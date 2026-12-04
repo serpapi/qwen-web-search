@@ -53,6 +53,9 @@ Pull the one that fits your computer's memory:
 | qwen3.5:4b | 3.4 GB | 6 GB |
 | qwen3.5:9b | 6.6 GB | 8 GB |
 | qwen3.8:27b | 18 GB | 24 GB |
+| qwen4:35b-a3b-q4_K_M | 37 GB | 36 GB |
+
+Qwen4 needs Ollama 0.40.21 or later. To run it on a 36 GB Mac, see [these settings](app/benchmark/README.md#qwen4-35b-a3b-added-december-2026).
 
 Any Qwen model with the [tools tag on Ollama](https://ollama.com/search?c=tools&q=qwen) works. Update `LOCAL_MODEL` with the model name in `.env`. `.env.example` has `qwen3.5:9b`. The app starts with that model and lists every other Qwen model you've pulled, and the examples use it too. If `LOCAL_MODEL` is empty, the app starts with your biggest Qwen model and the examples use `qwen3.8:27b`.
 
@@ -120,6 +123,10 @@ Type a question after `You:`. A `[search]` line appears for each search Qwen mak
 Three tests with 100 questions each, in English, Chinese and Korean: which model searches best, Google alone vs multiple engines, and a small model with search vs a big model without it. In our runs, a 4B model with search beat a 27B model answering from memory on old facts.
 
 ![Correct answers, seconds and tokens per answer, without and with SerpApi search, for qwen3.8:27b, qwen3.5:9b and qwen3.5:4b](assets/charts/known-facts.png)
+
+In December, Qwen4-35B-A3B answered all 100 recent-fact questions correctly. Qwen3.5-35B-A3B, the same size, got 87.
+
+![Correct answers on 100 recent-fact questions: qwen4:35b-a3b 100, qwen3.5:35b-a3b 87, qwen3.8:27b 90. Searches per answer: 3.0, 1.4, 1.5. Seconds per answer: 20.5, 14.9, 23.1](assets/charts/qwen4-models.png)
 
 See the [results and how to run the tests](app/benchmark/README.md), the [methodology](app/benchmark/methodology.md) and the [insights](app/benchmark/insights.md).
 
