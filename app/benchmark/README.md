@@ -12,51 +12,9 @@ Three tests that check how well local Qwen models answer with web search. Each t
 
 ## Results
 
-We ran the tests in November 2026 on a MacBook Pro with 36 GB of memory, using qwen3.5:4b, qwen3.5:9b and qwen3.8:27b on Ollama. Each question was asked once. The answers were graded with a text match, then checked by an AI review.
+Latest results first.
 
-### Which model searches best? (test name: `models`)
-
-All 100 questions are about events in 2026, so the models have to search.
-
-![Correct answers and seconds per answer: qwen3.8:27b 90 in 36.9 s, qwen3.5:9b 73 in 18.5 s, qwen3.5:4b 67 in 21.9 s](../../assets/charts/models.png)
-
-| Metric | qwen3.8:27b | qwen3.5:9b | qwen3.5:4b |
-|---|---|---|---|
-| Correct answers | **90** | 73 | 67 |
-| Time per answer | 36.9 s | 18.5 s | 21.9 s |
-
-- The 27B model wrote sharper queries and searched again when the first results fell short. The gap was largest on questions that combine two facts: 16 of 18, against 12 and 6.
-- When the 27B model was wrong, it had usually trusted its memory instead of searching.
-
-### Google only vs multiple search engines (test name: `engines`)
-
-100 local and recent questions, mostly in Chinese and Korean, on qwen3.8:27b.
-
-![Google only: 93 correct in 32.5 s per answer. Google, Google News, Baidu or Naver: 95 correct in 39.5 s per answer](../../assets/charts/engines.png)
-
-| Category | Google only | Google, Google News, Baidu or Naver |
-|---|---|---|
-| Correct answers | 93 | 95 |
-| Time per answer | **32.5 s** | 39.5 s |
-
-- Google covers regional questions well. The other engines helped on very fresh or very local facts, but made answers slower.
-
-### Small model with search vs big model without (test name: `known_facts`)
-
-100 old, stable facts that the models could know from training.
-
-![Correct answers, seconds and tokens per answer, without and with SerpApi search, for qwen3.8:27b, qwen3.5:9b and qwen3.5:4b](../../assets/charts/known-facts.png)
-
-| Model | Without search | With search |
-|---|---|---|
-| qwen3.8:27b | 82 | 91 |
-| qwen3.5:9b | 75 | **97** |
-| qwen3.5:4b | 66 | 95 |
-
-- A small model with search beat the big model answering from memory.
-- It was also faster. Without search, the small models spent about a minute per answer trying to remember. With search, they answered in about 8 seconds.
-
-### Qwen4-35B-A3B (added December 2026)
+### Qwen4-35B-A3B (December 2026)
 
 We ran `models` and `known_facts` on qwen4:35b-a3b on 4 December 2026, the day after its release, next to qwen3.5:35b-a3b: the same size (35B parameters, 3B active per token), one generation older. Both ran on the same day, Mac and Ollama version (0.40.21), with the same prompt and SerpApi tool as in November. A same-day rerun of qwen3.8:27b scored 90 again, so the November results still compare. Details are in [insights](insights.md#qwen4-35b-a3b-added-december-2026).
 
@@ -81,6 +39,52 @@ We ran `models` and `known_facts` on qwen4:35b-a3b on 4 December 2026, the day a
 - Thinking is what makes Qwen4 search. With thinking off, it skipped search on 12 questions and scored 82. At low it searched on every question and scored 99, slightly faster than the default. We didn't test xhigh, because the default already scored 100.
 
 **Running Qwen4 on a 36 GB Mac.** With Ollama's defaults, the Mac kept swapping. These settings fixed it without changing the answers: pull the explicit `qwen4:35b-a3b-q4_K_M` tag (on our Mac, the plain `qwen3.5:35b-a3b` tag gave a different, MLX build), set `PARAMETER use_mmap true` so its 13 GB n-gram table is read from the SSD instead of filling memory, and start Ollama with `LLAMA_ARG_CACHE_RAM=0`, which turns off llama-server's prompt cache of up to 8 GB. See [methodology](methodology.md).
+
+### November 2026: the first three tests
+
+We ran the tests in November 2026 on a MacBook Pro with 36 GB of memory, using qwen3.5:4b, qwen3.5:9b and qwen3.8:27b on Ollama. Each question was asked once. The answers were graded with a text match, then checked by an AI review.
+
+#### Which model searches best? (test name: `models`)
+
+All 100 questions are about events in 2026, so the models have to search.
+
+![Correct answers and seconds per answer: qwen3.8:27b 90 in 36.9 s, qwen3.5:9b 73 in 18.5 s, qwen3.5:4b 67 in 21.9 s](../../assets/charts/models.png)
+
+| Metric | qwen3.8:27b | qwen3.5:9b | qwen3.5:4b |
+|---|---|---|---|
+| Correct answers | **90** | 73 | 67 |
+| Time per answer | 36.9 s | 18.5 s | 21.9 s |
+
+- The 27B model wrote sharper queries and searched again when the first results fell short. The gap was largest on questions that combine two facts: 16 of 18, against 12 and 6.
+- When the 27B model was wrong, it had usually trusted its memory instead of searching.
+
+#### Google only vs multiple search engines (test name: `engines`)
+
+100 local and recent questions, mostly in Chinese and Korean, on qwen3.8:27b.
+
+![Google only: 93 correct in 32.5 s per answer. Google, Google News, Baidu or Naver: 95 correct in 39.5 s per answer](../../assets/charts/engines.png)
+
+| Category | Google only | Google, Google News, Baidu or Naver |
+|---|---|---|
+| Correct answers | 93 | 95 |
+| Time per answer | **32.5 s** | 39.5 s |
+
+- Google covers regional questions well. The other engines helped on very fresh or very local facts, but made answers slower.
+
+#### Small model with search vs big model without (test name: `known_facts`)
+
+100 old, stable facts that the models could know from training.
+
+![Correct answers, seconds and tokens per answer, without and with SerpApi search, for qwen3.8:27b, qwen3.5:9b and qwen3.5:4b](../../assets/charts/known-facts.png)
+
+| Model | Without search | With search |
+|---|---|---|
+| qwen3.8:27b | 82 | 91 |
+| qwen3.5:9b | 75 | **97** |
+| qwen3.5:4b | 66 | 95 |
+
+- A small model with search beat the big model answering from memory.
+- It was also faster. Without search, the small models spent about a minute per answer trying to remember. With search, they answered in about 8 seconds.
 
 ## Run the tests
 

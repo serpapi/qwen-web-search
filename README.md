@@ -6,6 +6,11 @@ Run Qwen on your device with web search through [SerpApi](https://serpapi.com/).
 - **[Examples](#run-the-examples)** (`examples/`): Sample Python scripts to connect Qwen with SerpApi.
 - **[Benchmark](#benchmark)** (`app/benchmark/`): Three tests with 100 questions each, our results and what we learned.
 
+## Latest findings
+
+- **December 2026:** Qwen4-35B-A3B beats older generation models. It scored 100 on our recent-fact questions using SerpApi. Qwen3.5-35B-A3B, the same size, got 87. Thinking modes have an impact on whether the model searches. With thinking off, Qwen4 skipped search on 12 questions and scored 82. [Details](app/benchmark/insights.md#qwen4-35b-a3b-added-december-2026)
+- **November 2026:** on 100 old facts, a 4B model with search beat a 27B model answering from memory (95 vs 82). Google alone handled Chinese and Korean local questions about as well as a choice of engines. [Details](app/benchmark/insights.md#november-2026-the-first-three-tests)
+
 ## How it works
 
 Qwen gets a search tool through function calling. When it decides a question needs a search, it calls the tool with a query. The app runs that search through SerpApi and sends the top results back to Qwen as Markdown. Qwen can search again if the results fall short, then answers with sources.
@@ -120,13 +125,15 @@ Type a question after `You:`. A `[search]` line appears for each search Qwen mak
 
 ## Benchmark
 
-Three tests with 100 questions each, in English, Chinese and Korean: which model searches best, Google alone vs multiple engines, and a small model with search vs a big model without it. In our runs, a 4B model with search beat a 27B model answering from memory on old facts.
+Three tests with 100 questions each, in English, Chinese and Korean: which model searches best, Google alone vs multiple engines, and a small model with search vs a big model without it. Latest results first.
 
-![Correct answers, seconds and tokens per answer, without and with SerpApi search, for qwen3.8:27b, qwen3.5:9b and qwen3.5:4b](assets/charts/known-facts.png)
-
-In December, Qwen4-35B-A3B answered all 100 recent-fact questions correctly. Qwen3.5-35B-A3B, the same size, got 87.
+**December 2026:** Qwen4-35B-A3B answered all 100 recent-fact questions correctly. Qwen3.5-35B-A3B, the same size, got 87.
 
 ![Correct answers on 100 recent-fact questions: qwen4:35b-a3b 100, qwen3.5:35b-a3b 87, qwen3.8:27b 90. Searches per answer: 3.0, 1.4, 1.5. Seconds per answer: 20.5, 14.9, 23.1](assets/charts/qwen4-models.png)
+
+**November 2026:** a 4B model with search beat a 27B model answering from memory on old facts.
+
+![Correct answers, seconds and tokens per answer, without and with SerpApi search, for qwen3.8:27b, qwen3.5:9b and qwen3.5:4b](assets/charts/known-facts.png)
 
 See the [results and how to run the tests](app/benchmark/README.md), the [methodology](app/benchmark/methodology.md) and the [insights](app/benchmark/insights.md).
 

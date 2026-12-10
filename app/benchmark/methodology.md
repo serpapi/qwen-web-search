@@ -25,17 +25,11 @@ Each question records:
 
 ## The runs
 
+Latest first. Both rounds ran under the same conditions:
+
 - **Computer:** a MacBook Pro with 36 GB of memory.
-- **Models:** qwen3.5:4b, qwen3.5:9b and qwen3.8:27b on Ollama, with a 32k-token context, flash attention and a q8_0 KV cache, one request at a time.
-- **Dates:** 9–11 November 2026.
 - **Same conditions everywhere:** every setup uses the same system prompt, which gives today's date, the same tool definitions and the top 5 SerpApi results as Markdown. Qwen gets up to 4 model calls per answer. In each of the first 3 calls it can ask for several searches at once, so one answer can have many searches (up to 7 in our runs). The 4th call has to answer.
 - **One run per question.** Each model was loaded before its first question and unloaded after its last, so loading time isn't in the answer times.
-
-| Test | Setups | Models |
-|---|---|---|
-| `models` | `serpapi` (Qwen picks Google, Google News, Baidu or Naver) | all three |
-| `engines` | `serpapi-google` (Google only) and `serpapi` | qwen3.8:27b, the only model that picked Baidu and Naver on its own |
-| `known_facts` | `none` (no search) and `serpapi` | all three |
 
 ### December 2026: Qwen4
 
@@ -54,6 +48,17 @@ Each question records:
 | `models_rerun` | `serpapi` (the `models` questions again) | qwen3.8:27b |
 | `known_facts` | `none` and `serpapi` | qwen4:35b-a3b; qwen3.5:35b-a3b without search only |
 | `effort` | `serpapi-off` and `serpapi-low` (thinking levels, on the `models` questions) | qwen4:35b-a3b |
+
+### November 2026: the first three tests
+
+- **Models:** qwen3.5:4b, qwen3.5:9b and qwen3.8:27b on Ollama, with a 32k-token context, flash attention and a q8_0 KV cache, one request at a time.
+- **Dates:** 9–11 November 2026.
+
+| Test | Setups | Models |
+|---|---|---|
+| `models` | `serpapi` (Qwen picks Google, Google News, Baidu or Naver) | all three |
+| `engines` | `serpapi-google` (Google only) and `serpapi` | qwen3.8:27b, the only model that picked Baidu and Naver on its own |
+| `known_facts` | `none` (no search) and `serpapi` | all three |
 
 ## Grading
 
