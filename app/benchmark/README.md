@@ -1,6 +1,6 @@
 # Benchmark
 
-Three tests that check how well local Qwen models answer with web search. Each test has 100 questions in English, Chinese and Korean, and you can run it on the models you have.
+Tests that check how well local Qwen models answer with web search, from qwen3.5:4b to qwen4:35b-a3b. Each test has 100 questions in English, Chinese and Korean, and you can run it on the models you have.
 
 | Path | What it holds |
 |---|---|

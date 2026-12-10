@@ -65,7 +65,7 @@ Latest first. Both rounds ran under the same conditions:
 Every answer was graded in two steps:
 
 1. **Text match.** An answer is correct when it contains one of the question's `accept` strings, ignoring case and spaces. It's fast but rough: it passes an answer when the right name appears only in a cited link or in the wrong role, and it fails correct answers written differently.
-2. **AI review.** Because the text match makes mistakes, an AI agent read the answers it was most likely to get wrong: every answer it failed, plus the passes that might be false matches. That came to 641 of the 1,100 answers. The agent compared each one with the expected answer and the question's `review` note, marked it correct, partly correct or wrong, and wrote down why. It changed 23 grades in `models`, 6 in `engines` and 20 in `known_facts`.
+2. **AI review.** Because the text match makes mistakes, an AI agent read the answers it was most likely to get wrong: every answer it failed, plus the passes that might be false matches. That came to 641 of the 1,100 November answers and 484 of the 800 December answers. The agent compared each one with the expected answer and the question's `review` note, marked it correct, partly correct or wrong, and wrote down why. It changed 23 grades in `models`, 6 in `engines` and 20 in `known_facts` in November, and 13 across the December runs.
 
 "Answer in results" records whether any of Qwen's search results contained an accepted answer. It tells a search that didn't find the answer apart from a model that misread what it found.
 
