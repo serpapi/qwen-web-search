@@ -1,14 +1,27 @@
-# Web search for Qwen models using SerpApi
+<h1 align="center">Web search for Qwen models using SerpApi</h1>
 
-Run Qwen on your device with web search through [SerpApi](https://serpapi.com/).
+<p align="center">
+  <img src="assets/qwen-search-github-social-centered.png" alt="The SerpApi cat connects a laptop running Qwen to a globe with a SerpApi cable" width="720">
+</p>
+
+<p align="center">Run Qwen on your device with web search through <a href="https://serpapi.com/">SerpApi</a>.</p>
+
+<p align="center">
+  <a href="https://serpapi.com/blog/tag/qwen/">Blog</a> &nbsp;|&nbsp;
+  <a href="app/benchmark/">Benchmark</a> &nbsp;|&nbsp;
+  <a href="https://serpapi.com/search-api">SerpApi docs</a> &nbsp;|&nbsp;
+  <a href="https://github.com/serpapi/serpapi-mcp">SerpApi MCP</a> &nbsp;|&nbsp;
+  <a href="https://serpapi.com/manage-api-key">Get an API key</a>
+</p>
+
 
 - **[Chat app](#use-the-app)** (`app/`): Ask questions in your browser, see every search Qwen makes, and compare models and web search options in Battleground mode.
 - **[Examples](#run-the-examples)** (`examples/`): Sample Python scripts to connect Qwen with SerpApi.
-- **[Benchmark](#benchmark)** (`app/benchmark/`): Three tests with 100 questions each, our results and what we learned.
+- **[Benchmark](#benchmark)** (`app/benchmark/`): Our tests of local Qwen models with web search, the results and what we learned.
 
 ## Latest findings
 
-- **December 2026:** Qwen4-35B-A3B beats older generation models. It scored 100 on our recent-fact questions using SerpApi. Qwen3.5-35B-A3B, the same size, got 87. Thinking modes have an impact on whether the model searches. With thinking off, Qwen4 skipped search on 12 questions and scored 82. [Details](app/benchmark/insights.md#qwen4-35b-a3b-added-december-2026)
+- **December 2026:** Qwen4-35B-A3B beats the older generation. It scored 100 off 100 on our recent-fact questions using SerpApi. Qwen3.5-35B-A3B, the same size, got 87. Thinking decides whether it searches: with thinking off, Qwen4 skipped search on 12 questions and scored 82. [Details](app/benchmark/insights.md#qwen4-35b-a3b-added-december-2026)
 - **November 2026:** on 100 old facts, a 4B model with search beat a 27B model answering from memory (95 vs 82). Google alone handled Chinese and Korean local questions about as well as a choice of engines. [Details](app/benchmark/insights.md#november-2026-the-first-three-tests)
 
 ## How it works
@@ -114,18 +127,23 @@ Each example is one file and uses the model in `LOCAL_MODEL` in `.env`, or `qwen
 ```bash
 python examples/qwen_search.py
 python examples/qwen_search_multi_engines.py
+python examples/qwen_search_mcp.py
+pip install "qwen-agent[mcp]" soundfile   # only for the Qwen-Agent example
+python examples/qwen_agent_mcp.py
 ```
 
 | File | What it does |
 |---|---|
 | [`qwen_search.py`](examples/qwen_search.py) | Qwen searches Google. |
 | [`qwen_search_multi_engines.py`](examples/qwen_search_multi_engines.py) | Qwen chooses Google, Google News, Baidu or Naver for each search. |
+| [`qwen_search_mcp.py`](examples/qwen_search_mcp.py) | Qwen searches through [SerpApi's MCP server](https://github.com/serpapi/serpapi-mcp). |
+| [`qwen_agent_mcp.py`](examples/qwen_agent_mcp.py) | The same with [Qwen-Agent](https://github.com/QwenLM/Qwen-Agent), Qwen's own agent framework. |
 
 Type a question after `You:`. A `[search]` line appears for each search Qwen makes before it answers. Press Ctrl+C to quit.
 
 ## Benchmark
 
-Three tests with 100 questions each, in English, Chinese and Korean: which model searches best, Google alone vs multiple engines, and a small model with search vs a big model without it. Latest results first.
+Tests with 100 questions each, in English, Chinese and Korean, on Qwen models from 4B to Qwen4-35B-A3B: which model searches best, Google alone vs multiple engines, a small model with search vs a big model without it, and Qwen4's thinking levels. Latest results first.
 
 **December 2026:** Qwen4-35B-A3B answered all 100 recent-fact questions correctly. Qwen3.5-35B-A3B, the same size, got 87.
 
@@ -143,20 +161,28 @@ See the [results and how to run the tests](app/benchmark/README.md), the [method
 qwen-web-search/
 ├── examples/
 │   ├── qwen_search.py                # Google search in one file
-│   └── qwen_search_multi_engines.py  # Qwen chooses the SerpApi engine
+│   ├── qwen_search_multi_engines.py  # Qwen chooses the SerpApi engine
+│   ├── qwen_search_mcp.py            # Search through SerpApi's MCP server
+│   └── qwen_agent_mcp.py             # Qwen-Agent with SerpApi's MCP server
 ├── app/
 │   ├── server.py                     # Web server for chat UI
 │   ├── chat.py                       # Search loop with local Qwen, and terminal chat
 │   ├── models.py                     # Installed Qwen models and the default one
 │   ├── tools.py                      # Prompt and search tools Qwen sees
 │   ├── serpapi_search.py             # SerpApi search
+│   ├── mcp_search.py                 # SerpApi search through its MCP server
+│   ├── qwen_agent_chat.py            # Qwen-Agent setup for the benchmark
 │   ├── setups.py                     # Web search options shared by UI and benchmark
-│   ├── bench.py, report.py           # Benchmark and result tables
-│   ├── benchmark/                    # Benchmark questions, results and insights
+│   ├── bench.py, report.py, grade.py # Run tests, print result tables, grade answers
+│   ├── benchmark/
+│   │   ├── questions/                # Our tests, plus public benchmarks in public/
+│   │   ├── results/                  # Our answers and grades, one file per test
+│   │   └── README.md, methodology.md, insights.md
 │   └── web/                          # React chat UI
-├── assets/                           # Images
+├── assets/                           # Images and charts
 ├── .env.example
-└── requirements.txt
+├── requirements.txt
+└── LICENSE
 ```
 
 ## Development
@@ -178,9 +204,14 @@ To work on the UI, run `python server.py` in `app/` and `npm run dev` in `app/we
 
 ## Learn more
 
+**Blog posts**
+
+- [Qwen with real-time web search using SerpApi](https://serpapi.com/blog/qwen-web-search-serpapi/)
+- [Qwen4 Web Search Benchmark: How It Compares to Qwen3.8 and Qwen3.5](https://serpapi.com/blog/qwen4-web-search-benchmark/)
+
 **Qwen**
 
-- [qwen3.5](https://ollama.com/library/qwen3.5) and [qwen3.8](https://ollama.com/library/qwen3.8) on Ollama: Model sizes and tags
+- [qwen4](https://ollama.com/library/qwen4), [qwen3.5](https://ollama.com/library/qwen3.5) and [qwen3.8](https://ollama.com/library/qwen3.8) on Ollama: Model sizes and tags
 - [Function calling](https://qwen.readthedocs.io/en/latest/framework/function_call.html) in the Qwen docs
 
 **SerpApi**
@@ -188,7 +219,6 @@ To work on the UI, run `python server.py` in `app/` and `npm run dev` in `app/we
 - [Google Search API](https://serpapi.com/search-api), [Google News API](https://serpapi.com/google-news-api), [Baidu Search API](https://serpapi.com/baidu-search-api) and [Naver Search API](https://serpapi.com/naver-search-api): Search engines provided to Qwen in this app
 - [Markdown output](https://serpapi.com/markdown-output) and [JSON Restrictor](https://serpapi.com/json-restrictor): For token-efficient web search
 - [SerpApi Python SDK](https://github.com/serpapi/serpapi-python): Official SerpApi Python library used in the code
-- [How to Connect Your Local LLM with Web Search Data](https://serpapi.com/blog/how-to-connect-your-local-llm-with-web-search-data/) (SerpApi blog)
 
 **Ollama**
 
