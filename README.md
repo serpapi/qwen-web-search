@@ -114,7 +114,7 @@ A table compares the engines used, searches, tokens and total time, and highligh
 | SerpApi · Google | Google, through SerpApi, like [`qwen_search.py`](examples/qwen_search.py) |
 | SerpApi · Multiple engines | Qwen chooses Google, Google News, Baidu or Naver for each search, like [`qwen_search_multi_engines.py`](examples/qwen_search_multi_engines.py) |
 
-The SerpApi options get the top 5 results as Markdown. To change that, edit `app/serpapi_search.py`. In the app, Qwen can also limit a Google search to the past day, week, month or year when a question is about recent events. The search card shows a badge such as "Past week" next to the engine name. The examples leave this out to stay short.
+The SerpApi options get the top 5 results as Markdown. To change that, edit `app/serpapi_search.py`. In the app, Qwen can also limit a Google search to the past day, week, month or year when a question is about recent events. The search card shows a badge such as "Past week" next to the engine name. When a search finds nothing, the app also passes SerpApi's answer to Qwen: Google's "Fully empty" results state, or SerpApi's error message, so Qwen knows to search again. The examples leave these out to stay short.
 
 ### Chat in the terminal
 

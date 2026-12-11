@@ -13,9 +13,9 @@ HEADERS = {"Authorization": f"Bearer {os.environ['SERPAPI_API_KEY']}"}
 # Only the top 5 results with the fields Qwen needs, plus SerpApi's error when a search finds nothing.
 # google_light is the server's default engine.
 RESTRICTORS = {
-    "google_light": "answer_box,organic_results[0:5].{title,link,snippet,date},error",
-    "google": "answer_box,organic_results[0:5].{title,link,snippet,date},error",
-    "google_news": "news_results[0:5].{title,link,source.name,date},error",
+    "google_light": "search_information.organic_results_state,answer_box,organic_results[0:5].{title,link,snippet,date},error",
+    "google": "search_information.organic_results_state,answer_box,organic_results[0:5].{title,link,snippet,date},error",
+    "google_news": "search_information.news_results_state,news_results[0:5].{title,link,source.name,date},error",
     "baidu": "answer_box,organic_results[0:5].{title,link,snippet},error",
     "naver": "web_results[0:5].{title,link,snippet},error",
 }
